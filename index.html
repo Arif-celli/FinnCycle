@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FinnCycle - Personal Life Guide</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FinnCycle">
+    <meta name="theme-color" content="#121826">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #111c2f;
+            --card-inner: #17233b;
+            --border: #2d4063;
+            
+            --pastel-blue: #7dd3fc;
+            --pastel-mint: #6ee7b7;
+            --pastel-rose: #fda4af;
+            --pastel-purple: #c4b5fd;
+            --pastel-amber: #fbbf24;
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(125, 211, 252, 0.16), transparent 24%),
+                linear-gradient(135deg, #0f172a 0%, #111827 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 760px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .header { text-align: center; margin-bottom: 4px; }
+        .header h1 { margin: 0; font-size: 1.8rem; color: var(--pastel-blue); letter-spacing: -0.5px; font-weight: 700; }
+        .header p { margin: 4px 0 0 0; color: var(--text-muted); font-size: 0.85rem; }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 24px rgba(2, 8, 23, 0.28);
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 1.05rem;
+            color: var(--pastel-blue);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .layer { display: none; }
+        .layer.active { display: flex; flex-direction: column; gap: 16px; }
+
+        .btn-back {
+            background: var(--card-inner);
+            color: var(--pastel-blue);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            align-self: flex-start;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 768px) {
+            body {
+                padding: 24px;
+            }
+            .menu-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        .menu-item {
+            background: var(--card-inner);
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+        .menu-item:hover, .menu-item:active {
+            border-color: var(--pastel-blue);
+            transform: translateY(-2px);
+        }
+        .menu-item .icon { font-size: 1.8rem; margin-bottom: 6px; }
+        .menu-item .title { font-weight: 600; font-size: 0.9rem; color: var(--text-main); }
+        .menu-item .desc { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+        .alert-box {
+            background: rgba(252, 165, 165, 0.1);
+            border: 1px solid var(--pastel-rose);
+            border-radius: 12px;
+            padding: 14px;
+        }
+        .alert-title { color: var(--pastel-rose); font-weight: 600; font-size: 0.85rem; display: flex; align-items: center; gap: 6px; }
+        .alert-list { margin: 6px 0 0 0; padding-left: 20px; font-size: 0.8rem; color: #fde8e8; }
+
+        .form-group { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+        input, select, textarea, button {
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background-color: var(--card-inner);
+            color: var(--text-main);
+            font-size: 0.85rem;
+            outline: none;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--pastel-blue); }
+        input, textarea { flex: 1; min-width: 120px; }
+        textarea { width: 100%; height: 80px; resize: vertical; }
+
+        button.btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: #ffffff;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button.btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.22);
+        }
+
+        .btn-delete { background: none; border: none; color: var(--pastel-rose); cursor: pointer; padding: 4px; }
+
+        .pmo-box { text-align: center; }
+        .pmo-count { font-size: 2.2rem; font-weight: 700; color: var(--pastel-mint); margin: 4px 0; }
+        .btn-panic {
+            background-color: #991b1b;
+            color: #fee2e2;
+            width: 100%; border: none; padding: 12px;
+            font-weight: 700; border-radius: 8px; cursor: pointer;
+        }
+
+        .pomo-display { font-size: 2.8rem; font-weight: 700; text-align: center; color: var(--pastel-purple); margin: 8px 0; }
+        .pomo-controls { display: flex; justify-content: center; gap: 8px; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+        th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+        th { color: var(--text-muted); font-weight: 500; }
+
+        .tag { font-size: 0.75rem; background: var(--border); padding: 3px 8px; border-radius: 6px; color: var(--text-muted); }
+        .tag-mint { background: rgba(110, 231, 183, 0.15); color: var(--pastel-mint); border: 1px solid var(--pastel-mint); }
+        .tag-rose { background: rgba(252, 165, 165, 0.15); color: var(--pastel-rose); border: 1px solid var(--pastel-rose); }
+        .tag-purple { background: rgba(192, 132, 252, 0.15); color: var(--pastel-purple); border: 1px solid var(--pastel-purple); }
+
+        .text-rose { color: var(--pastel-rose); }
+        .text-mint { color: var(--pastel-mint); }
+
+        .schedule-item { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; padding: 8px 0; border-bottom: 1px solid var(--border); }
+        .schedule-item:last-child { border-bottom: none; }
+
+        .tracker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .tracker-card { background: var(--card-inner); padding: 12px; border-radius: 10px; border: 1px solid var(--border); text-align: center; }
+        .tracker-val { font-size: 1.4rem; font-weight: 700; color: var(--pastel-blue); margin: 4px 0; }
+
+        .workout-card {
+            background: var(--card-inner);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .workout-title { font-weight: 600; font-size: 0.9rem; color: var(--pastel-mint); display: flex; justify-content: space-between; }
+        .workout-desc { font-size: 0.8rem; color: var(--text-muted); margin-top: 6px; line-height: 1.3; }
+        .workout-spot { font-size: 0.75rem; color: var(--pastel-amber); margin-top: 4px; font-weight: 500; }
+
+        .priority-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: var(--card-inner);
+            border: 1px solid var(--border);
+        }
+
+        .priority-item.done span {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .streak-badge {
+            background: linear-gradient(135deg, rgba(248, 113, 113, 0.18), rgba(251, 191, 36, 0.18));
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            color: #fef3c7;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .must-do {
+            border-left: 4px solid var(--pastel-amber);
+            background: rgba(251, 191, 36, 0.12);
+        }
+
+        .action-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(139, 92, 246, 0.16));
+            border: 1px solid rgba(125, 211, 252, 0.24);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--pastel-mint), var(--pastel-blue));
+            border-radius: inherit;
+            transition: width 0.3s ease;
+        }
+
+        .focus-mode {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #020617, #111827);
+            color: white;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 9999;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .focus-mode.active {
+            display: flex;
+        }
+
+        .mini-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .mini-card {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🔄 FinnCycle</h1>
+        <p id="currentDateStr">Personal Daily Life & Academic Guide</p>
+    </div>
+
+    <!-- LAYER 1: HOME DASHBOARD -->
+    <div id="layer-home" class="layer active">
+
+        <div id="workoutAlarmBox" class="alert-box" style="display: none; background: rgba(110, 231, 183, 0.15); border-color: var(--pastel-mint);">
+            <div class="alert-title" style="color: var(--pastel-mint);">🔔 SESI OLAHRAGA BUKAN MALAM (06:30 / MALAM)</div>
+            <div style="font-size: 0.8rem; color: var(--text-main); margin-top: 4px;">Waktunya Lean Bulking! Lakukan variasi Dumbbell 5kg untuk Dada & Punggung.</div>
+            <button class="btn-primary" style="margin-top: 8px; background: var(--pastel-mint); color: #000; width: 100%;" onclick="switchLayer('layer-workout')">💪 Buka Program Lean Bulking</button>
+        </div>
+
+        <div id="pendingTasksAlert" class="alert-box" style="display: none;">
+            <div class="alert-title">🚨 Tugas / Praktikum Belum Selesai!</div>
+            <ul id="alertTaskList" class="alert-list"></ul>
+        </div>
+
+        <div class="card">
+            <h2>📅 Jadwal Hari Ini <span id="todayTag" class="tag tag-mint"></span></h2>
+            <div id="todayScheduleContainer"></div>
+        </div>
+
+        <!-- TARGET LEAN BULKING BANNER -->
+        <div class="card" style="background: rgba(147, 197, 253, 0.1); border-color: var(--pastel-blue);">
+            <h2 style="color: var(--pastel-blue); border-bottom: none; padding-bottom: 0;">🎯 Target Lean Bulking</h2>
+            <div style="font-size: 0.8rem; color: var(--text-main); margin-top: 6px;">
+                • Target BB: <b>49 kg ➔ 60-65 kg</b> (+1.5kg/bulan)<br>
+                • Target Protein: <b>80 - 100g / hari</b> (Telur, Ayam, Tempe)<br>
+                • Target Air: <b>2.500 ml / hari</b>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>💧 Hidrasi & Pemulihan</h2>
+            <div class="tracker-grid">
+                <div class="tracker-card">
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Water Tracker</div>
+                    <div class="tracker-val" id="waterVal">0 ml</div>
+                    <button class="btn-primary" style="padding: 4px 8px; font-size: 0.75rem; width: 100%;" onclick="addWater(250)">+250ml Air</button>
+                </div>
+                <div class="tracker-card">
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Siklus Tidur (90m)</div>
+                    <div style="font-size: 0.75rem; margin-top: 6px; color: var(--pastel-amber);">Tidur sekarang, bangun ideal:</div>
+                    <div style="font-size: 0.85rem; font-weight: 700; color: var(--pastel-purple); margin-top: 2px;" id="sleepCalcVal">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card pmo-box">
+            <h2>🔥 No-PMO Streak</h2>
+            <div class="pmo-count" id="pmoDays">0 Hari</div>
+            <button class="btn-panic" onclick="alert('🚨 AMBIL ALIH KENDALI!\n1. Lakukan 15 Push Up sekarang.\n2. Basuh muka dengan air dingin.\n3. Matikan layar HP/Laptop & tinggalkan ruangan.')">🚨 TOMBOL DARURAT (URGE)</button>
+            <p style="font-size: 0.75rem; color: var(--text-muted); cursor: pointer; margin-top: 8px; margin-bottom: 0;" onclick="resetPMO()"><u>Reset Streak</u></p>
+        </div>
+
+        <div class="menu-grid">
+            <div class="menu-item" onclick="switchLayer('layer-workout')">
+                <div class="icon">💪</div>
+                <div class="title">Bulking Workout</div>
+                <div class="desc">Dada, Punggung, Lengan & Abs</div>
+            </div>
+            <div class="menu-item" onclick="switchLayer('layer-keuangan')">
+                <div class="icon">💰</div>
+                <div class="title">Keuangan</div>
+                <div class="desc">Cashflow & Analisis</div>
+            </div>
+            <div class="menu-item" onclick="switchLayer('layer-pomodoro')">
+                <div class="icon">⏱️</div>
+                <div class="title">Pomodoro Hub</div>
+                <div class="desc">Timer & Bahan Ajar</div>
+            </div>
+            <div class="menu-item" onclick="switchLayer('layer-tugas')">
+                <div class="icon">📚</div>
+                <div class="title">Tugas & Deadline</div>
+                <div class="desc">Akademik Tracker</div>
+            </div>
+            <div class="menu-item" onclick="switchLayer('layer-plan')">
+                <div class="icon">📋</div>
+                <div class="title">Rencana Hari</div>
+                <div class="desc">Target & Review Singkat</div>
+            </div>
+            <div class="menu-item" onclick="switchLayer('layer-schedule')">
+                <div class="icon">🗓️</div>
+                <div class="title">Jadwal Harian</div>
+                <div class="desc">Olahraga, Makan, Kuliah & Tidur</div>
+            </div>
+            <div class="menu-item" onclick="switchLayer('layer-future')">
+                <div class="icon">🚀</div>
+                <div class="title">Masa Depan</div>
+                <div class="desc">Karier, Web3, Beasiswa & Lomba</div>
+            </div>
+            <div class="menu-item" onclick="switchLayer('layer-actionboard')">
+                <div class="icon">⚡</div>
+                <div class="title">Action Board</div>
+                <div class="desc">Kerja, Belajar & Beasiswa</div>
+            </div>
+            <div class="menu-item" onclick="switchLayer('layer-history')">
+                <div class="icon">📊</div>
+                <div class="title">History</div>
+                <div class="desc">Hari, Bulan & Tahun</div>
+            </div>
+            <div class="menu-item" onclick="switchLayer('layer-dashboard')">
+                <div class="icon">🏆</div>
+                <div class="title">30 Hari Sukses</div>
+                <div class="desc">Progress & Momentum</div>
+            </div>
+            <div class="menu-item" style="grid-column: span 2;" onclick="switchLayer('layer-hustler')">
+                <div class="icon">💼</div>
+                <div class="title">Side-Hustler</div>
+                <div class="desc">Freelance, Client & Project Progress</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🎯 Prioritas Hari Ini</h2>
+            <div id="priorityList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            <div class="form-group" style="margin-top: 10px;">
+                <input type="text" id="priorityInput" placeholder="Tambah target harian, misal: Review materi 30 menit">
+                <button class="btn-primary" onclick="addPriority()">+ Tambah</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📈 Produktivitas Mingguan</h2>
+            <div class="streak-badge" id="streakBadge">🔥 Streak Hari Ini: 0 hari</div>
+            <div style="font-size: 2rem; font-weight: 700; color: var(--pastel-mint); margin-top: 8px;" id="weeklyScore">0%</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;" id="weeklyInsight">Belum ada aksi yang selesai.</div>
+            <div id="weeklyTargetList" style="display:flex; flex-direction:column; gap:8px; margin-top: 10px;"></div>
+            <div class="progress-bar" style="margin-top: 10px;"><div class="progress-fill" id="weeklyProgressFill" style="width: 0%"></div></div>
+            <div class="form-group" style="margin-top: 10px;">
+                <input type="text" id="weeklyTargetInput" placeholder="Tambah target mingguan">
+                <button class="btn-primary" onclick="addWeeklyTarget()">+ Tambah</button>
+            </div>
+            <div style="display: grid; gap: 8px; margin-top: 10px;">
+                <button class="btn-primary" onclick="switchLayer('layer-future')">🚀 Buka Roadmap Masa Depan</button>
+                <button class="btn-primary" onclick="switchLayer('layer-pomodoro')">⏱️ Fokus 25 Menit</button>
+                <button class="btn-primary" style="background: var(--card-inner); border: 1px solid var(--border); color: var(--pastel-amber);" onclick="startFocusMode()">🧘 Mode Fokus</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🗓️ Jadwal Harian Terpadu</h2>
+            <div id="schedulePreview" style="display:flex; flex-direction:column; gap:8px;"></div>
+            <div style="display: grid; gap: 8px; margin-top: 10px;">
+                <button class="btn-primary" onclick="switchLayer('layer-schedule')">🗓️ Buka Jadwal Lengkap</button>
+                <button class="btn-primary" style="background: var(--card-inner); border: 1px solid var(--border); color: var(--pastel-mint);" onclick="resetDailySchedule()">↺ Reset Jadwal</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🔔 Pengingat Harian</h2>
+            <div style="display: grid; gap: 8px;">
+                <button class="btn-primary" onclick="enableReminders()">🔔 Aktifkan Pengingat</button>
+                <button class="btn-primary" style="background: var(--card-inner); border: 1px solid var(--border); color: var(--pastel-amber);" onclick="scheduleDailyReminder()">🕖 Jadwalkan Pengingat 21:00</button>
+            </div>
+            <div id="reminderStatus" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 8px;">Belum ada pengingat.</div>
+            <div style="display: flex; gap: 8px; margin-top: 10px;">
+                <button class="btn-primary" style="flex: 1;" onclick="exportHistory('csv')">📄 Export CSV</button>
+                <button class="btn-primary" style="flex: 1;" onclick="exportHistory('json')">🧾 Export JSON</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>✅ Target Wajib Hari Ini</h2>
+            <div id="mustDoList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            <div class="action-card" style="margin-top: 10px;">
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Countdown hari ini</div>
+                <div id="dailyCountdown" style="font-size: 1.3rem; font-weight: 700; color: var(--pastel-amber);"></div>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 10px;">
+                <button class="btn-primary" style="flex: 1;" onclick="resetMustDo()">↺ Reset Target Wajib</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>✅ Checklist Kebiasaan Hari Ini</h2>
+            <div id="habitList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            <div style="display: flex; gap: 8px; margin-top: 10px;">
+                <button class="btn-primary" style="flex: 1;" onclick="resetHabits()">↺ Reset Checklist</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 style="border-bottom: none; padding-bottom: 0; margin-bottom: 8px;">⚡ Quick Actions</h2>
+            <div style="display: grid; gap: 8px; grid-template-columns: 1fr 1fr;">
+                <button class="btn-primary" style="background: var(--card-inner); border: 1px solid var(--border); color: var(--pastel-blue);" onclick="switchLayer('layer-pomodoro')">⏱️ Mulai Fokus</button>
+                <button class="btn-primary" style="background: var(--card-inner); border: 1px solid var(--border); color: var(--pastel-mint);" onclick="switchLayer('layer-workout')">💪 Buka Workout</button>
+                <button class="btn-primary" style="background: var(--card-inner); border: 1px solid var(--border); color: var(--pastel-amber);" onclick="switchLayer('layer-keuangan')">💰 Catat Keuangan</button>
+                <button class="btn-primary" style="background: var(--card-inner); border: 1px solid var(--border); color: var(--pastel-purple);" onclick="installPWA()">📲 Install App</button>
+            </div>
+        </div>
+
+        <div class="card" style="text-align: center;">
+            <h2 style="border-bottom: none; padding-bottom: 0; margin-bottom: 8px;">💾 Backup & Sync Data</h2>
+            <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn-primary" style="background: var(--card-inner); border: 1px solid var(--border); color: var(--pastel-blue);" onclick="exportData()">📥 Unduh Backup JSON</button>
+                <button class="btn-primary" style="background: var(--card-inner); border: 1px solid var(--border); color: var(--pastel-mint);" onclick="document.getElementById('importFile').click()">📤 Restore Data</button>
+                <input type="file" id="importFile" style="display: none;" onchange="importData(event)">
+            </div>
+        </div>
+
+    </div>
+
+    <!-- LAYER RENCANA HARI -->
+    <div id="layer-plan" class="layer">
+        <button class="btn-back" onclick="switchLayer('layer-home')">← Kembali ke Menu Utama</button>
+        <div class="card">
+            <h2>📋 Rencana Hari & Review Singkat</h2>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: -6px;">Fokus pada 3 target utama agar hari terasa lebih terarah.</p>
+            <div class="form-group">
+                <input type="text" id="goalInput" placeholder="Contoh: Review materi 30 menit">
+                <button class="btn-primary" onclick="addGoal()">+ Tambah</button>
+            </div>
+            <div id="goalList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            <textarea id="dailyNoteInput" placeholder="Catatan singkat: hambatan, keputusan penting, atau langkah besok..."></textarea>
+            <button class="btn-primary" style="width: 100%; margin-top: 8px;" onclick="saveDailyNote()">💾 Simpan Catatan</button>
+            <div id="dailyNoteStatus" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;"></div>
+        </div>
+    </div>
+
+    <!-- LAYER ACTION BOARD -->
+    <div id="layer-actionboard" class="layer">
+        <button class="btn-back" onclick="switchLayer('layer-home')">← Kembali ke Menu Utama</button>
+        <div class="card">
+            <h2>⚡ Action Board</h2>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: -6px;">Pusat aksi untuk kerja, belajar, beasiswa, dan peluang masa depan.</p>
+            <div class="action-card">
+                <h3 style="margin: 0 0 8px 0; color: var(--pastel-blue);">💼 Kerja & Karier</h3>
+                <div id="careerActions"></div>
+            </div>
+            <div class="action-card" style="margin-top: 10px;">
+                <h3 style="margin: 0 0 8px 0; color: var(--pastel-mint);">📚 Belajar & Skill</h3>
+                <div id="studyActions"></div>
+            </div>
+            <div class="action-card" style="margin-top: 10px;">
+                <h3 style="margin: 0 0 8px 0; color: var(--pastel-amber);">🎓 Beasiswa & Lomba</h3>
+                <div id="futureActions"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LAYER DASHBOARD 30 HARI -->
+    <div id="layer-dashboard" class="layer">
+        <button class="btn-back" onclick="switchLayer('layer-home')">← Kembali ke Menu Utama</button>
+        <div class="card">
+            <h2>🏆 Dashboard 30 Hari Sukses</h2>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: -6px;">Pantau momentummu selama 30 hari berturut-turut.</p>
+            <div id="thirtyDaysSummary" style="font-size: 0.9rem; color: var(--text-main);"></div>
+            <div class="mini-grid">
+                <div class="mini-card">
+                    <div style="font-size: 0.7rem; color: var(--text-muted);">Hari Sukses</div>
+                    <div id="thirtyDaysSuccessCount" style="font-size: 1.15rem; font-weight: 700; color: var(--pastel-mint);"></div>
+                </div>
+                <div class="mini-card">
+                    <div style="font-size: 0.7rem; color: var(--text-muted);">Rata-rata</div>
+                    <div id="thirtyDaysAverage" style="font-size: 1.15rem; font-weight: 700; color: var(--pastel-blue);"></div>
+                </div>
+            </div>
+            <div class="progress-bar" style="margin-top: 10px;"><div class="progress-fill" id="thirtyDaysFill" style="width: 0%"></div></div>
+            <div id="thirtyDaysList" style="display:flex; flex-direction:column; gap:8px; margin-top: 10px;"></div>
+        </div>
+    </div>
+
+    <!-- LAYER HISTORY -->
+    <div id="layer-history" class="layer">
+        <button class="btn-back" onclick="switchLayer('layer-home')">← Kembali ke Menu Utama</button>
+        <div class="card">
+            <h2>📊 History Tracking</h2>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: -6px;">Lihat riwayat harian, bulanan, dan tahunan untuk keuangan serta aktivitas utama.</p>
+            <div class="action-card">
+                <h3 style="margin: 0 0 6px 0; color: var(--pastel-blue);">💰 Keuangan</h3>
+                <div id="historyFinance"></div>
+            </div>
+            <div class="action-card" style="margin-top: 10px;">
+                <h3 style="margin: 0 0 6px 0; color: var(--pastel-mint);">📅 Aktivitas</h3>
+                <div id="historyActivity"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LAYER MASA DEPAN -->
+    <div id="layer-future" class="layer">
+        <button class="btn-back" onclick="switchLayer('layer-home')">← Kembali ke Menu Utama</button>
+        <div class="card">
+            <h2>🚀 Roadmap Masa Depan</h2>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: -6px;">Tentukan langkah konsisten untuk kerja, belajar Web3, beasiswa, dan lomba.</p>
+            <div id="futureTargetList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            <div class="form-group" style="margin-top: 10px;">
+                <input type="text" id="futureTargetInput" placeholder="Tambah target baru, misal: Review CV">
+                <button class="btn-primary" onclick="addFutureTarget()">+ Tambah</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LAYER JADWAL HARIAN -->
+    <div id="layer-schedule" class="layer">
+        <button class="btn-back" onclick="switchLayer('layer-home')">← Kembali ke Menu Utama</button>
+        <div class="card">
+            <h2>🗓️ Jadwal Harian Terpadu</h2>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: -6px;">Satukan olahraga, makan, kuliah, belajar mandiri, dan tidur dalam satu rutinitas.</p>
+            <div id="scheduleList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+    </div>
+
+    <!-- LAYER WORKOUT SPESIFIK LEAN BULKING -->
+    <div id="layer-workout" class="layer">
+        <button class="btn-back" onclick="switchLayer('layer-home')">← Kembali ke Menu Utama</button>
+        <div class="card">
+            <h2>💪 Program Workout Lean Bulking (DB 5kg)</h2>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: -6px;">Pilih sesi latihan sesuai hari ini:</p>
+
+            <h3 style="color: var(--pastel-blue); font-size: 0.9rem; margin-top: 12px;">🔴 SENIN: Dada, Punggung & Lengan</h3>
+            <div class="workout-card">
+                <div class="workout-title"><label><input type="checkbox"> 1. Decline Push-Up (Kaki di Kursi)</label><span class="tag tag-mint">4 x 12 Reps</span></div>
+                <div class="workout-desc">Fokus membentuk <b>Dada Bagian Atas</b> agar dada terlihat tebal.</div>
+            </div>
+            <div class="workout-card">
+                <div class="workout-title"><label><input type="checkbox"> 2. Single-Arm DB Row</label><span class="tag tag-mint">4 x 12 Reps</span></div>
+                <div class="workout-desc">Tarik DB ke arah pinggul. Pemicu utama <b>Otot Punggung/Sayap Lebar</b>.</div>
+            </div>
+            <div class="workout-card">
+                <div class="workout-title"><label><input type="checkbox"> 3. Dumbbell Pullover</label><span class="tag tag-mint">3 x 12 Reps</span></div>
+                <div class="workout-desc">Berbaring di lantai/kasur, turunkan DB 1 tangan ke belakang kepala. Regangkan sayap & dada.</div>
+            </div>
+
+            <h3 style="color: var(--pastel-purple); font-size: 0.9rem; margin-top: 12px;">🟣 RABU: Kaki, Bahu & Perut Sixpack</h3>
+            <div class="workout-card">
+                <div class="workout-title"><label><input type="checkbox"> 1. Goblet Squat (DB 5kg)</label><span class="tag tag-purple">4 x 15 Reps</span></div>
+                <div class="workout-desc">Pegang DB di depan dada, squat hingga paha sejajar lantai.</div>
+            </div>
+            <div class="workout-card">
+                <div class="workout-title"><label><input type="checkbox"> 2. Lying Leg Raises</label><span class="tag tag-purple">3 x 15 Reps</span></div>
+                <div class="workout-desc">Berbaring telentang, angkat kedua kaki lurus ke atas. Sangat efektif untuk <b>Perut Sixpack Bawah</b>.</div>
+            </div>
+            <div class="workout-card">
+                <div class="workout-title"><label><input type="checkbox"> 3. Bicycle Crunches & Plank</label><span class="tag tag-purple">3 x 20 Reps</span></div>
+                <div class="workout-desc">Melatih otot perut bagian depan, samping (obliques), dan core.</div>
+            </div>
+
+            <h3 style="color: var(--pastel-mint); font-size: 0.9rem; margin-top: 12px;">🟢 JUMAT: Lengan Padat & Punggung</h3>
+            <div class="workout-card">
+                <div class="workout-title"><label><input type="checkbox"> 1. Tricep Dips (Tepi Kursi)</label><span class="tag tag-mint">3 x 15 Reps</span></div>
+                <div class="workout-desc">Membentuk <b>60% Volume Lengan</b> agar terlihat padat dari belakang/samping.</div>
+            </div>
+            <div class="workout-card">
+                <div class="workout-title"><label><input type="checkbox"> 2. Bicep Curl & Hammer Curl</label><span class="tag tag-mint">3 x 15 Reps</span></div>
+                <div class="workout-desc">Membuat bicep bulat dan tebal dari depan.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LAYER KEUANGAN -->
+    <div id="layer-keuangan" class="layer">
+        <button class="btn-back" onclick="switchLayer('layer-home')">← Kembali ke Menu Utama</button>
+        <div class="card">
+            <h2>💰 Keuangan Bulanan & Analisis</h2>
+            <div style="background: var(--card-inner); padding: 12px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px;">
+                    <span>Masuk: <b class="text-mint" id="totalPemasukan">Rp 0</b></span>
+                    <span>Keluar: <b class="text-rose" id="totalPengeluaran">Rp 0</b></span>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 6px; margin-top: 4px;">
+                    <div>• Top Pemasukan: <b class="text-mint" id="topIncome">-</b></div>
+                    <div>• Top Pengeluaran: <b class="text-rose" id="topExpense">-</b></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <select id="tipeUang">
+                    <option value="pengeluaran">Pengeluaran (-)</option>
+                    <option value="pemasukan">Pemasukan (+)</option>
+                </select>
+                <input type="text" id="ketUang" placeholder="Keterangan">
+                <select id="kategoriUang">
+                    <option value="Makan/Minum">Makan/Minum</option>
+                    <option value="Kos/Bulanan">Kos/Bulanan</option>
+                    <option value="Kuliah">Kuliah</option>
+                    <option value="Side-Hustle">Side-Hustle</option>
+                    <option value="Kiriman">Kiriman</option>
+                    <option value="Hiburan">Hiburan</option>
+                </select>
+                <input type="number" id="jumlahUang" placeholder="Jumlah (Rp)">
+                <button class="btn-primary" onclick="tambahUang()" style="width: 100%;">+ Tambah Transaksi</button>
+            </div>
+            <table>
+                <thead><tr><th>Ket</th><th>Kategori</th><th>Jumlah</th><th>Aksi</th></tr></thead>
+                <tbody id="listUang"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- LAYER POMODORO -->
+    <div id="layer-pomodoro" class="layer">
+        <button class="btn-back" onclick="switchLayer('layer-home')">← Kembali ke Menu Utama</button>
+        <div class="card">
+            <h2>⏱️ Timer Pomodoro Fokus</h2>
+            <div class="pomo-display" id="timerDisplay">25:00</div>
+            <div class="pomo-controls">
+                <button class="btn-primary" onclick="startTimer()">Mulai Fokus</button>
+                <button onclick="pauseTimer()">Pause</button>
+                <button onclick="resetTimer()">Reset</button>
+            </div>
+        </div>
+        <div class="card">
+            <h2>📖 Bahan Ajar & Catatan Sesi</h2>
+            <div class="form-group">
+                <input type="text" id="judulMateri" placeholder="Judul / Topik Materi">
+                <textarea id="isiMateri" placeholder="Catatan ringkas, rumus, atau link penting..."></textarea>
+                <button class="btn-primary" onclick="tambahMateri()" style="width: 100%;">+ Simpan Bahan Ajar</button>
+            </div>
+            <div id="materiContainer" style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;"></div>
+        </div>
+    </div>
+
+    <!-- LAYER TUGAS -->
+    <div id="layer-tugas" class="layer">
+        <button class="btn-back" onclick="switchLayer('layer-home')">← Kembali ke Menu Utama</button>
+        <div class="card">
+            <h2>📚 Tugas & Deadline Praktikum</h2>
+            <div class="form-group">
+                <input type="text" id="matkul" placeholder="Nama Tugas / Praktikum">
+                <input type="date" id="deadlineDate">
+                <button class="btn-primary" onclick="tambahTugas()">+</button>
+            </div>
+            <table>
+                <thead><tr><th>Status</th><th>Tugas</th><th>Deadline</th><th>Aksi</th></tr></thead>
+                <tbody id="listTugas"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- LAYER SIDE-HUSTLER -->
+    <div id="layer-hustler" class="layer">
+        <button class="btn-back" onclick="switchLayer('layer-home')">← Kembali ke Menu Utama</button>
+        <div class="card">
+            <h2>💼 Side-Hustle Tracker</h2>
+            <div class="form-group">
+                <input type="text" id="namaProject" placeholder="Client / Nama Project">
+                <input type="text" id="statusProject" placeholder="Status (misal: Ongoing, Done)">
+                <button class="btn-primary" onclick="tambahProject()">+</button>
+            </div>
+            <table>
+                <thead><tr><th>Project</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody id="listProject"></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<div id="focusMode" class="focus-mode">
+    <div style="font-size: 2.2rem; font-weight: 700; margin-bottom: 8px;">🧘 Mode Fokus Aktif</div>
+    <div style="font-size: 1rem; color: #cbd5e1; margin-bottom: 16px;">Selesaikan satu target penting sekarang. Jangan buka distraksi.</div>
+    <button class="btn-primary" onclick="startPomodoroFromFocus()" style="margin-bottom: 8px;">⏱️ Mulai Fokus 25 Menit</button>
+    <button class="btn-primary" onclick="endFocusMode()">✅ Selesai Fokus</button>
+</div>
+
+<script>
+    let deferredPrompt;
+
+    function switchLayer(layerId) {
+        document.querySelectorAll('.layer').forEach(l => l.classList.remove('active'));
+        document.getElementById(layerId).classList.add('active');
+        window.scrollTo(0, 0);
+    }
+
+    function installPWA() {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+        } else {
+            alert('📲 Instalasi PWA sudah tersedia di browser yang mendukung. Jika belum muncul, buka menu browser lalu pilih Install App.');
+        }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+    });
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+    }
+
+    const jadwal = {
+        "SENIN": [
+            { matkul: "Matematika Diskrit (C)", jam: "07.30 - 10.00" },
+            { matkul: "Teori Graf (A)", jam: "12.30 - 14.10" },
+            { matkul: "Perancangan Basis Data (C)", jam: "15.30 - 17.10" }
+        ],
+        "SELASA": [
+            { matkul: "Strategi Algoritma (E)", jam: "07.30 - 09.10" },
+            { matkul: "Jaringan Komputer (A)", jam: "10.00 - 11.40" }
+        ],
+        "RABU": [
+            { matkul: "Sistem Tertanam (B)", jam: "08.20 - 10.50" }
+        ],
+        "KAMIS": [
+            { matkul: "Jaringan Komputer (A)", jam: "07.30 - 09.10" },
+            { matkul: "Strategi Algoritma (E)", jam: "09.10 - 10.50" }
+        ],
+        "JUMAT": [
+            { matkul: "Metode Numerik (C)", jam: "08.20 - 10.50" },
+            { matkul: "Sistem Operasi (E)", jam: "13.30 - 15.10" }
+        ]
+    };
+
+    const daysName = ["MINGGU", "SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"];
+    const now = new Date();
+    const todayName = daysName[now.getDay()];
+
+    document.getElementById('currentDateStr').innerText = `${todayName}, ${now.toLocaleDateString('id-ID')}`;
+    document.getElementById('todayTag').innerText = todayName;
+
+    function renderJadwalHariIni() {
+        let container = document.getElementById('todayScheduleContainer');
+        container.innerHTML = '';
+        if (jadwal[todayName] && jadwal[todayName].length > 0) {
+            jadwal[todayName].forEach(item => {
+                container.innerHTML += `
+                    <div class="schedule-item">
+                        <span><b>${item.matkul}</b></span>
+                        <span class="tag tag-purple">${item.jam}</span>
+                    </div>
+                `;
+            });
+        } else {
+            container.innerHTML = `<div style="text-align: center; color: var(--pastel-mint); padding: 10px; font-size: 0.85rem;">🎉 Tidak ada jadwal kuliah hari ini (Libur/Jam Kosong). Gunakan untuk self-study atau workout!</div>`;
+        }
+    }
+
+    function checkWorkoutAlarm() {
+        let hours = now.getHours();
+        if ((hours >= 6 && hours < 8) || (hours >= 19 && hours < 21)) {
+            document.getElementById('workoutAlarmBox').style.display = 'block';
+        }
+    }
+
+    let waterIntake = parseInt(localStorage.getItem('finn_water')) || 0;
+    function addWater(amount) {
+        waterIntake += amount;
+        document.getElementById('waterVal').innerText = waterIntake + " ml";
+        localStorage.setItem('finn_water', waterIntake);
+    }
+    document.getElementById('waterVal').innerText = waterIntake + " ml";
+
+    function updateSleepCalc() {
+        let currentTime = new Date();
+        currentTime.setMinutes(currentTime.getMinutes() + 15);
+        let times = [];
+        for(let i = 4; i <= 6; i++) {
+            let cycleTime = new Date(currentTime.getTime() + i * 90 * 60000);
+            let hours = cycleTime.getHours().toString().padStart(2, '0');
+            let mins = cycleTime.getMinutes().toString().padStart(2, '0');
+            times.push(`${hours}:${mins}`);
+        }
+        document.getElementById('sleepCalcVal').innerText = times.join(' / ');
+    }
+    updateSleepCalc();
+
+    const priorityKey = 'finn_priorities';
+    let priorities = JSON.parse(localStorage.getItem(priorityKey)) || [
+        { text: 'Selesaikan 1 sesi fokus', done: false },
+        { text: 'Catat keuangan harian', done: false }
+    ];
+
+    const planKey = 'finn_daily_plan';
+    let dailyGoals = JSON.parse(localStorage.getItem(`${planKey}_goals`)) || [];
+    let dailyNote = localStorage.getItem(`${planKey}_note`) || '';
+
+    const weeklyTargetKey = 'finn_weekly_targets';
+    let weeklyTargets = JSON.parse(localStorage.getItem(weeklyTargetKey)) || [
+        { text: 'Kirim 1 lamaran kerja', done: false },
+        { text: 'Belajar Web3 / Crypto 45 menit', done: false },
+        { text: 'Cek beasiswa terbaru', done: false },
+        { text: 'Ikuti / submit 1 lomba', done: false }
+    ];
+
+    const mustDoKey = 'finn_must_do';
+    let mustDoItems = JSON.parse(localStorage.getItem(mustDoKey)) || [
+        { text: 'Selesaikan 1 tugas penting', done: false },
+        { text: 'Lakukan 1 aksi kerja / belajar', done: false },
+        { text: 'Cek beasiswa / lomba 1 peluang', done: false }
+    ];
+
+    const streakKey = 'finn_streak';
+    let streak = parseInt(localStorage.getItem(streakKey)) || 0;
+    const todayKey = 'finn_streak_date';
+    const todayDate = new Date().toISOString().slice(0, 10);
+    if (localStorage.getItem(todayKey) !== todayDate) {
+        const lastDate = localStorage.getItem(todayKey);
+        if (lastDate) {
+            streak = 1;
+            localStorage.setItem(streakKey, streak);
+        }
+        localStorage.setItem(todayKey, todayDate);
+    }
+
+    const scheduleKey = 'finn_daily_schedule';
+    let dailySchedule = JSON.parse(localStorage.getItem(scheduleKey)) || [
+        { time: '05:30', title: 'Bangun & mandi', category: 'Rutinitas', done: false },
+        { time: '06:00', title: 'Sarapan', category: 'Makan', done: false },
+        { time: '06:30', title: 'Olahraga / jalan santai', category: 'Olahraga', done: false },
+        { time: '07:30', title: 'Kuliah / kelas', category: 'Akademik', done: false },
+        { time: '12:00', title: 'Makan siang', category: 'Makan', done: false },
+        { time: '13:00', title: 'Belajar mandiri', category: 'Belajar', done: false },
+        { time: '17:00', title: 'Review tugas & catatan', category: 'Produktivitas', done: false },
+        { time: '19:00', title: 'Makan malam', category: 'Makan', done: false },
+        { time: '20:30', title: 'Belajar Web3 / kerja / beasiswa', category: 'Masa Depan', done: false },
+        { time: '22:30', title: 'Persiapan tidur', category: 'Tidur', done: false },
+        { time: '23:00', title: 'Tidur', category: 'Tidur', done: false }
+    ];
+
+    const historyKey = 'finn_history';
+    let historyData = JSON.parse(localStorage.getItem(historyKey)) || [];
+
+    const activityHistoryKey = 'finn_activity_history';
+    let activityHistory = JSON.parse(localStorage.getItem(activityHistoryKey)) || {
+        kerja: [],
+        belajar: [],
+        beasiswa: [],
+        lomba: []
+    };
+
+    const futureTargetKey = 'finn_future_targets';
+    let futureTargets = JSON.parse(localStorage.getItem(futureTargetKey)) || [
+        { text: 'Cari lowongan / kirim CV 20 menit', done: false, tag: 'Karier' },
+        { text: 'Belajar Web3 & Crypto 30 menit', done: false, tag: 'Skill' },
+        { text: 'Cek beasiswa terbaru', done: false, tag: 'Beasiswa' },
+        { text: 'Cari lomba / submit proposal', done: false, tag: 'Lomba' }
+    ];
+
+    function renderWeeklyTargets() {
+        let container = document.getElementById('weeklyTargetList');
+        if (!container) return;
+        container.innerHTML = '';
+        weeklyTargets.forEach((item, i) => {
+            container.innerHTML += `
+                <div class="priority-item ${item.done ? 'done' : ''}">
+                    <label style="display:flex; align-items:center; gap:8px; flex:1;">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleWeeklyTarget(${i})">
+                        <span>${item.text}</span>
+                    </label>
+                    <span class="tag ${item.done ? 'tag-mint' : 'tag'}">Minggu</span>
+                </div>
+            `;
+        });
+        localStorage.setItem(weeklyTargetKey, JSON.stringify(weeklyTargets));
+        renderProductivitySummary();
+    }
+
+    function addWeeklyTarget() {
+        let input = document.getElementById('weeklyTargetInput');
+        let value = input.value.trim();
+        if (!value) return;
+        weeklyTargets.push({ text: value, done: false });
+        renderWeeklyTargets();
+        input.value = '';
+    }
+
+    function toggleWeeklyTarget(index) {
+        weeklyTargets[index].done = !weeklyTargets[index].done;
+        renderWeeklyTargets();
+    }
+
+    function renderDailySchedule() {
+        let listContainer = document.getElementById('scheduleList');
+        let preview = document.getElementById('schedulePreview');
+        if (listContainer) {
+            listContainer.innerHTML = '';
+            dailySchedule.forEach((item, i) => {
+                listContainer.innerHTML += `
+                    <div class="priority-item ${item.done ? 'done' : ''}">
+                        <label style="display:flex; align-items:center; gap:8px; flex:1;">
+                            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleDailySchedule(${i})">
+                            <span><b>${item.time}</b> • ${item.title}</span>
+                        </label>
+                        <span class="tag ${item.done ? 'tag-mint' : 'tag'}">${item.category}</span>
+                    </div>
+                `;
+            });
+        }
+        if (preview) {
+            preview.innerHTML = '';
+            dailySchedule.slice(0, 4).forEach((item) => {
+                preview.innerHTML += `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:8px; background:var(--card-inner); border:1px solid var(--border); font-size:0.8rem;">
+                        <span><b>${item.time}</b> • ${item.title}</span>
+                        <span class="tag">${item.category}</span>
+                    </div>
+                `;
+            });
+        }
+        localStorage.setItem(scheduleKey, JSON.stringify(dailySchedule));
+    }
+
+    function toggleDailySchedule(index) {
+        dailySchedule[index].done = !dailySchedule[index].done;
+        renderDailySchedule();
+    }
+
+    function resetDailySchedule() {
+        dailySchedule = [
+            { time: '05:30', title: 'Bangun & mandi', category: 'Rutinitas', done: false },
+            { time: '06:00', title: 'Sarapan', category: 'Makan', done: false },
+            { time: '06:30', title: 'Olahraga / jalan santai', category: 'Olahraga', done: false },
+            { time: '07:30', title: 'Kuliah / kelas', category: 'Akademik', done: false },
+            { time: '12:00', title: 'Makan siang', category: 'Makan', done: false },
+            { time: '13:00', title: 'Belajar mandiri', category: 'Belajar', done: false },
+            { time: '17:00', title: 'Review tugas & catatan', category: 'Produktivitas', done: false },
+            { time: '19:00', title: 'Makan malam', category: 'Makan', done: false },
+            { time: '20:30', title: 'Belajar Web3 / kerja / beasiswa', category: 'Masa Depan', done: false },
+            { time: '22:30', title: 'Persiapan tidur', category: 'Tidur', done: false },
+            { time: '23:00', title: 'Tidur', category: 'Tidur', done: false }
+        ];
+        renderDailySchedule();
+    }
+
+    function renderMustDo() {
+        let container = document.getElementById('mustDoList');
+        if (!container) return;
+        container.innerHTML = '';
+        mustDoItems.forEach((item, i) => {
+            container.innerHTML += `
+                <div class="priority-item must-do ${item.done ? 'done' : ''}">
+                    <label style="display:flex; align-items:center; gap:8px; flex:1;">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleMustDo(${i})">
+                        <span>${item.text}</span>
+                    </label>
+                    <span class="tag ${item.done ? 'tag-mint' : 'tag'}">Wajib</span>
+                </div>
+            `;
+        });
+        localStorage.setItem(mustDoKey, JSON.stringify(mustDoItems));
+        renderProductivitySummary();
+    }
+
+    function toggleMustDo(index) {
+        mustDoItems[index].done = !mustDoItems[index].done;
+        if (mustDoItems.every(item => item.done)) {
+            streak += 1;
+            localStorage.setItem(streakKey, streak);
+            localStorage.setItem(todayKey, todayDate);
+        }
+        renderMustDo();
+        renderStreak();
+    }
+
+    function resetMustDo() {
+        mustDoItems = [
+            { text: 'Selesaikan 1 tugas penting', done: false },
+            { text: 'Lakukan 1 aksi kerja / belajar', done: false },
+            { text: 'Cek beasiswa / lomba 1 peluang', done: false }
+        ];
+        renderMustDo();
+    }
+
+    function renderStreak() {
+        let el = document.getElementById('streakBadge');
+        if (el) el.innerText = `🔥 Streak Hari Ini: ${streak} hari`;
+    }
+
+    function updateDailyCountdown() {
+        let el = document.getElementById('dailyCountdown');
+        if (!el) return;
+        const now = new Date();
+        const endOfDay = new Date();
+        endOfDay.setHours(23, 59, 59, 999);
+        const diff = endOfDay - now;
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        el.innerText = `${hours}j ${mins}m sampai akhir hari`;
+    }
+
+    function saveHistorySnapshot() {
+        const now = new Date();
+        const entry = {
+            date: now.toISOString().slice(0, 10),
+            month: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`,
+            year: `${now.getFullYear()}`,
+            score: Math.round((mustDoItems.filter(i => i.done).length / Math.max(mustDoItems.length, 1)) * 100),
+            money: dataUang.reduce((sum, item) => sum + (item.tipe === 'pemasukan' ? item.j : -item.j), 0),
+            aktivitas: {
+                kerja: activityHistory.kerja.length,
+                belajar: activityHistory.belajar.length,
+                beasiswa: activityHistory.beasiswa.length,
+                lomba: activityHistory.lomba.length
+            }
+        };
+        historyData.push(entry);
+        historyData = historyData.slice(-200);
+        localStorage.setItem(historyKey, JSON.stringify(historyData));
+    }
+
+    function recordActivity(category, label) {
+        const today = new Date().toISOString().slice(0, 10);
+        if (!activityHistory[category]) activityHistory[category] = [];
+        activityHistory[category].push({ date: today, label });
+        activityHistory[category] = activityHistory[category].slice(-50);
+        localStorage.setItem(activityHistoryKey, JSON.stringify(activityHistory));
+        saveHistorySnapshot();
+        renderHistory();
+        renderThirtyDaysDashboard();
+    }
+
+    function renderHistory() {
+        const financeEl = document.getElementById('historyFinance');
+        const activityEl = document.getElementById('historyActivity');
+        if (!financeEl || !activityEl) return;
+
+        const today = historyData.filter(item => item.date === new Date().toISOString().slice(0, 10));
+        const month = historyData.filter(item => item.month === `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`);
+        const year = historyData.filter(item => item.year === `${new Date().getFullYear()}`);
+
+        financeEl.innerHTML = `
+            <div class="priority-item"><span>Hari ini</span><span class="tag">${today.length ? today[today.length - 1].money.toLocaleString('id-ID') : 0}</span></div>
+            <div class="priority-item"><span>Bulan ini</span><span class="tag">${month.reduce((sum, item) => sum + item.money, 0).toLocaleString('id-ID')}</span></div>
+            <div class="priority-item"><span>Tahun ini</span><span class="tag">${year.reduce((sum, item) => sum + item.money, 0).toLocaleString('id-ID')}</span></div>
+        `;
+
+        activityEl.innerHTML = `
+            <div class="priority-item"><span>Hari ini</span><span class="tag">${today.length ? today[today.length - 1].score : 0}%</span></div>
+            <div class="priority-item"><span>Bulan ini</span><span class="tag">${month.length ? Math.round(month.reduce((sum, item) => sum + item.score, 0) / month.length) : 0}%</span></div>
+            <div class="priority-item"><span>Tahun ini</span><span class="tag">${year.length ? Math.round(year.reduce((sum, item) => sum + item.score, 0) / year.length) : 0}%</span></div>
+        `;
+    }
+
+    function renderThirtyDaysDashboard() {
+        const summaryEl = document.getElementById('thirtyDaysSummary');
+        const listEl = document.getElementById('thirtyDaysList');
+        const fillEl = document.getElementById('thirtyDaysFill');
+        const successEl = document.getElementById('thirtyDaysSuccessCount');
+        const avgEl = document.getElementById('thirtyDaysAverage');
+        if (!summaryEl || !listEl || !fillEl || !successEl || !avgEl) return;
+
+        const latest = historyData.slice(-30);
+        const doneDays = latest.filter(item => item.score >= 70).length;
+        const avgScore = latest.length ? Math.round(latest.reduce((sum, item) => sum + item.score, 0) / latest.length) : 0;
+        const percent = latest.length ? Math.round((doneDays / latest.length) * 100) : 0;
+        summaryEl.innerHTML = `Kamu sudah menjaga momentum selama <b>${doneDays}</b> dari <b>${latest.length}</b> hari terakhir.`;
+        successEl.innerText = `${doneDays} hari`;
+        avgEl.innerText = `${avgScore}%`;
+        fillEl.style.width = `${percent}%`;
+
+        listEl.innerHTML = latest.length ? latest.map((item, index) => `
+            <div class="priority-item">
+                <span>${index + 1}. ${item.date}</span>
+                <span class="tag ${item.score >= 70 ? 'tag-mint' : 'tag'}">${item.score}%</span>
+            </div>
+        `).join('') : '<div style="color: var(--text-muted);">Belum ada data cukup untuk dashboard 30 hari.</div>';
+    }
+
+    function startFocusMode() {
+        document.getElementById('focusMode').classList.add('active');
+    }
+
+    function startPomodoroFromFocus() {
+        endFocusMode();
+        switchLayer('layer-pomodoro');
+        startTimer();
+    }
+
+    function endFocusMode() {
+        document.getElementById('focusMode').classList.remove('active');
+    }
+
+    function exportHistory(type) {
+        const rows = historyData.map(item => `${item.date},${item.score},${item.money}`).join('\n');
+        const content = type === 'csv'
+            ? `date,score,money\n${rows}`
+            : JSON.stringify(historyData, null, 2);
+        const blob = new Blob([content], { type: type === 'csv' ? 'text/csv;charset=utf-8;' : 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `finncycle-history.${type}`;
+        link.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function scheduleAutoReminder() {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        const unfinished = [...mustDoItems, ...weeklyTargets, ...futureTargets].filter(item => !item.done);
+        if (!unfinished.length) return;
+        const next = unfinished[0];
+        setTimeout(() => {
+            new Notification('FinnCycle Reminder', {
+                body: `Belum selesai: ${next.text}`
+            });
+        }, 1000 * 60 * 5);
+    }
+
+    function renderActionBoard() {
+        const career = document.getElementById('careerActions');
+        const study = document.getElementById('studyActions');
+        const future = document.getElementById('futureActions');
+        if (!career || !study || !future) return;
+
+        career.innerHTML = `
+            <div class="priority-item"><span>📄 Update CV / portofolio</span><span class="tag">Kerja</span></div>
+            <div class="priority-item"><span>📬 Kirim 1 lamaran</span><span class="tag">Kerja</span></div>
+        `;
+        study.innerHTML = `
+            <div class="priority-item"><span>🧠 Belajar Web3 / Crypto 45 menit</span><span class="tag">Skill</span></div>
+            <div class="priority-item"><span>💻 Bangun 1 proyek kecil</span><span class="tag">Skill</span></div>
+        `;
+        future.innerHTML = `
+            <div class="priority-item"><span>🎓 Cek beasiswa terbaru</span><span class="tag">Beasiswa</span></div>
+            <div class="priority-item"><span>🏆 Cari 1 lomba / submit</span><span class="tag">Lomba</span></div>
+        `;
+    }
+
+    function renderFutureTargets() {
+        let container = document.getElementById('futureTargetList');
+        if (!container) return;
+        container.innerHTML = '';
+        futureTargets.forEach((item, i) => {
+            container.innerHTML += `
+                <div class="priority-item ${item.done ? 'done' : ''}">
+                    <label style="display:flex; align-items:center; gap:8px; flex:1;">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleFutureTarget(${i})">
+                        <span>${item.text}</span>
+                    </label>
+                    <span class="tag ${item.done ? 'tag-mint' : 'tag'}">${item.tag}</span>
+                </div>
+            `;
+        });
+        localStorage.setItem(futureTargetKey, JSON.stringify(futureTargets));
+        renderProductivitySummary();
+    }
+
+    function addFutureTarget() {
+        let input = document.getElementById('futureTargetInput');
+        let value = input.value.trim();
+        if (!value) return;
+        futureTargets.push({ text: value, done: false, tag: 'Target' });
+        renderFutureTargets();
+        input.value = '';
+    }
+
+    function toggleFutureTarget(index) {
+        futureTargets[index].done = !futureTargets[index].done;
+        renderFutureTargets();
+    }
+
+    function renderProductivitySummary() {
+        let completed = 0;
+        let total = 0;
+
+        [weeklyTargets, futureTargets, mustDoItems].forEach((list) => {
+            total += list.length;
+            completed += list.filter(item => item.done).length;
+        });
+
+        let score = total ? Math.round((completed / total) * 100) : 0;
+        let nextAction = mustDoItems.find(item => !item.done) || weeklyTargets.find(item => !item.done) || futureTargets.find(item => !item.done);
+
+        let weeklyScoreEl = document.getElementById('weeklyScore');
+        let weeklyInsightEl = document.getElementById('weeklyInsight');
+        let progressFillEl = document.getElementById('weeklyProgressFill');
+        if (weeklyScoreEl) weeklyScoreEl.innerText = `${score}%`;
+        if (weeklyInsightEl) weeklyInsightEl.innerText = nextAction
+            ? `Langkah berikutnya: ${nextAction.text}`
+            : 'Semua target utama minggu ini sudah selesai.';
+        if (progressFillEl) progressFillEl.style.width = `${score}%`;
+    }
+
+    let reminderTimer = null;
+    function enableReminders() {
+        if (!('Notification' in window)) {
+            document.getElementById('reminderStatus').innerText = '⚠️ Browser ini tidak mendukung notifikasi.';
+            return;
+        }
+
+        Notification.requestPermission().then((permission) => {
+            if (permission === 'granted') {
+                scheduleDailyReminder();
+            } else {
+                document.getElementById('reminderStatus').innerText = '⚠️ Izin notifikasi ditolak.';
+            }
+        });
+    }
+
+    function scheduleDailyReminder() {
+        if (!('Notification' in window) || Notification.permission !== 'granted') {
+            document.getElementById('reminderStatus').innerText = '⚠️ Aktifkan izin notifikasi terlebih dahulu.';
+            return;
+        }
+
+        const targetTime = new Date();
+        targetTime.setHours(21, 0, 0, 0);
+        if (targetTime <= new Date()) {
+            targetTime.setDate(targetTime.getDate() + 1);
+        }
+
+        clearTimeout(reminderTimer);
+        reminderTimer = setTimeout(() => {
+            new Notification('FinnCycle Reminder', {
+                body: 'Saatnya review target hari ini: kerja, belajar Web3, cek beasiswa, dan cari lomba.'
+            });
+            scheduleDailyReminder();
+        }, targetTime - new Date());
+
+        document.getElementById('reminderStatus').innerText = '✅ Pengingat dijadwalkan untuk pukul 21:00.';
+    }
+
+    function renderGoals() {
+        let container = document.getElementById('goalList');
+        container.innerHTML = '';
+        dailyGoals.forEach((goal, i) => {
+            container.innerHTML += `
+                <div class="priority-item ${goal.done ? 'done' : ''}">
+                    <label style="display:flex; align-items:center; gap:8px; flex:1;">
+                        <input type="checkbox" ${goal.done ? 'checked' : ''} onchange="toggleGoal(${i})">
+                        <span>${goal.text}</span>
+                    </label>
+                    <button class="btn-delete" onclick="deleteGoal(${i})">✕</button>
+                </div>
+            `;
+        });
+        localStorage.setItem(`${planKey}_goals`, JSON.stringify(dailyGoals));
+        renderProductivitySummary();
+    }
+
+    function addGoal() {
+        let input = document.getElementById('goalInput');
+        let value = input.value.trim();
+        if (!value) return;
+        dailyGoals.push({ text: value, done: false });
+        if (dailyGoals.length > 3) dailyGoals.shift();
+        renderGoals();
+        input.value = '';
+    }
+
+    function toggleGoal(index) {
+        dailyGoals[index].done = !dailyGoals[index].done;
+        renderGoals();
+    }
+
+    function deleteGoal(index) {
+        dailyGoals.splice(index, 1);
+        renderGoals();
+    }
+
+    function saveDailyNote() {
+        dailyNote = document.getElementById('dailyNoteInput').value.trim();
+        localStorage.setItem(`${planKey}_note`, dailyNote);
+        document.getElementById('dailyNoteStatus').innerText = dailyNote ? '✅ Catatan tersimpan.' : '📝 Catatan kosong, tapi tetap bisa disimpan.';
+    }
+
+    function renderDailyPlan() {
+        renderGoals();
+        document.getElementById('dailyNoteInput').value = dailyNote;
+        document.getElementById('dailyNoteStatus').innerText = dailyNote ? '✅ Catatan terakhir tersimpan.' : '📝 Belum ada catatan.';
+    }
+
+    function renderPriorities() {
+        let container = document.getElementById('priorityList');
+        container.innerHTML = '';
+        priorities.forEach((item, i) => {
+            container.innerHTML += `
+                <div class="priority-item ${item.done ? 'done' : ''}">
+                    <label style="display:flex; align-items:center; gap:8px; flex:1;">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="togglePriority(${i})">
+                        <span>${item.text}</span>
+                    </label>
+                    <button class="btn-delete" onclick="deletePriority(${i})">✕</button>
+                </div>
+            `;
+        });
+        localStorage.setItem(priorityKey, JSON.stringify(priorities));
+        renderProductivitySummary();
+    }
+
+    function togglePriority(index) {
+        priorities[index].done = !priorities[index].done;
+        renderPriorities();
+    }
+
+    function addPriority() {
+        let input = document.getElementById('priorityInput');
+        let value = input.value.trim();
+        if (!value) return;
+        priorities.push({ text: value, done: false });
+        renderPriorities();
+        input.value = '';
+    }
+
+    function deletePriority(index) {
+        priorities.splice(index, 1);
+        renderPriorities();
+    }
+
+    const habitKey = `finn_habits_${now.toISOString().slice(0, 10)}`;
+    const defaultHabits = [
+        { label: 'Bangun pagi & siap', done: false },
+        { label: 'Minum 2.5L air', done: false },
+        { label: 'Olahraga / jalan santai', done: false },
+        { label: 'Belajar 1 sesi fokus', done: false },
+        { label: 'Catat keuangan harian', done: false }
+    ];
+    let habits = JSON.parse(localStorage.getItem(habitKey)) || defaultHabits;
+
+    function renderHabits() {
+        let container = document.getElementById('habitList');
+        container.innerHTML = '';
+        habits.forEach((habit, i) => {
+            container.innerHTML += `
+                <label style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--card-inner); border: 1px solid var(--border); cursor: pointer;">
+                    <span style="display:flex; align-items:center; gap:8px; ${habit.done ? 'text-decoration: line-through; color: var(--text-muted);' : ''}">
+                        <input type="checkbox" ${habit.done ? 'checked' : ''} onchange="toggleHabit(${i})">
+                        ${habit.label}
+                    </span>
+                    <span class="tag ${habit.done ? 'tag-mint' : 'tag'}">${habit.done ? 'Selesai' : 'Todo'}</span>
+                </label>
+            `;
+        });
+        localStorage.setItem(habitKey, JSON.stringify(habits));
+        renderProductivitySummary();
+    }
+
+    function toggleHabit(index) {
+        habits[index].done = !habits[index].done;
+        renderHabits();
+    }
+
+    function resetHabits() {
+        if (confirm('Reset checklist kebiasaan hari ini?')) {
+            habits = defaultHabits.map(h => ({ ...h }));
+            renderHabits();
+        }
+    }
+
+    let pmoStart = localStorage.getItem('pmo_start') || new Date().getTime();
+    if(!localStorage.getItem('pmo_start')) localStorage.setItem('pmo_start', pmoStart);
+    
+    function updatePMO() {
+        let diff = Math.floor((new Date().getTime() - pmoStart) / (1000 * 60 * 60 * 24));
+        document.getElementById('pmoDays').innerText = diff + " Hari";
+    }
+    function resetPMO() {
+        if(confirm("Yakin ingin reset hitungan? Bangkit lagi!")) {
+            pmoStart = new Date().getTime();
+            localStorage.setItem('pmo_start', pmoStart);
+            updatePMO();
+        }
+    }
+
+    let timeLeft = 25 * 60, timerId = null;
+    function updateTimerDisplay() {
+        let m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+        document.getElementById('timerDisplay').innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
+    function startTimer() {
+        if (timerId !== null) return;
+        timerId = setInterval(() => {
+            if (timeLeft > 0) { timeLeft--; updateTimerDisplay(); }
+            else { clearInterval(timerId); timerId = null; alert("⏰ Sesi Fokus Selesai!"); }
+        }, 1000);
+    }
+    function pauseTimer() { clearInterval(timerId); timerId = null; }
+    function resetTimer() { pauseTimer(); timeLeft = 25 * 60; updateTimerDisplay(); }
+
+    let dataMateri = JSON.parse(localStorage.getItem('finn_materi')) || [];
+    function renderMateri() {
+        let container = document.getElementById('materiContainer');
+        container.innerHTML = '';
+        dataMateri.forEach((m, i) => {
+            container.innerHTML += `
+                <div style="background: var(--card-inner); padding: 10px; border-radius: 8px; border: 1px solid var(--border);">
+                    <div style="display: flex; justify-content: space-between; font-weight: 600; font-size: 0.85rem; color: var(--pastel-blue);">
+                        <span>${m.judul}</span>
+                        <button class="btn-delete" onclick="hapusMateri(${i})">✕</button>
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; white-space: pre-line;">${m.isi}</div>
+                </div>
+            `;
+        });
+        localStorage.setItem('finn_materi', JSON.stringify(dataMateri));
+    }
+    function tambahMateri() {
+        let judul = document.getElementById('judulMateri').value;
+        let isi = document.getElementById('isiMateri').value;
+        if(!judul || !isi) return;
+        dataMateri.push({judul, isi});
+        renderMateri();
+        document.getElementById('judulMateri').value = '';
+        document.getElementById('isiMateri').value = '';
+    }
+    function hapusMateri(i) { dataMateri.splice(i, 1); renderMateri(); }
+
+    let dataTugas = JSON.parse(localStorage.getItem('finn_tugas')) || [];
+    function renderTugas() {
+        let el = document.getElementById('listTugas');
+        let alertContainer = document.getElementById('pendingTasksAlert');
+        let alertList = document.getElementById('alertTaskList');
+        
+        el.innerHTML = '';
+        alertList.innerHTML = '';
+        let pendingCount = 0;
+
+        dataTugas.forEach((t, i) => {
+            let isDone = t.done || false;
+            if(!isDone) {
+                pendingCount++;
+                alertList.innerHTML += `<li><b>${t.m}</b> (Deadline: ${t.d})</li>`;
+            }
+
+            el.innerHTML += `<tr>
+                <td><input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleTugas(${i})"></td>
+                <td style="${isDone ? 'text-decoration: line-through; color: var(--text-muted);' : ''}">${t.m}</td>
+                <td>${t.d}</td>
+                <td><button class="btn-delete" onclick="hapusTugas(${i})">✕</button></td>
+            </tr>`;
+        });
+
+        alertContainer.style.display = pendingCount > 0 ? 'block' : 'none';
+        localStorage.setItem('finn_tugas', JSON.stringify(dataTugas));
+    }
+    function tambahTugas() {
+        let m = document.getElementById('matkul').value;
+        let d = document.getElementById('deadlineDate').value;
+        if (!m || !d) return;
+        dataTugas.push({m, d, done: false});
+        renderTugas();
+        document.getElementById('matkul').value = ''; document.getElementById('deadlineDate').value = '';
+    }
+    function toggleTugas(i) { dataTugas[i].done = !dataTugas[i].done; renderTugas(); }
+    function hapusTugas(i) { dataTugas.splice(i, 1); renderTugas(); }
+
+    let dataUang = JSON.parse(localStorage.getItem('finn_uang')) || [];
+    function renderUang() {
+        let el = document.getElementById('listUang');
+        let totalMasuk = 0, totalKeluar = 0;
+        let katPemasukan = {}, katPengeluaran = {};
+
+        el.innerHTML = '';
+        dataUang.forEach((u, i) => {
+            let isMasuk = u.tipe === 'pemasukan';
+            if(isMasuk) {
+                totalMasuk += u.j;
+                katPemasukan[u.kat] = (katPemasukan[u.kat] || 0) + u.j;
+            } else {
+                totalKeluar += u.j;
+                katPengeluaran[u.kat] = (katPengeluaran[u.kat] || 0) + u.j;
+            }
+
+            el.innerHTML += `<tr>
+                <td>${u.k}</td>
+                <td><span class="tag ${isMasuk ? 'tag-mint' : 'tag-rose'}">${u.kat}</span></td>
+                <td class="${isMasuk ? 'text-mint' : 'text-rose'}">${isMasuk ? '+' : '-'} Rp ${u.j.toLocaleString('id-ID')}</td>
+                <td><button class="btn-delete" onclick="hapusUang(${i})">✕</button></td>
+            </tr>`;
+        });
+
+        let topInc = Object.keys(katPemasukan).reduce((a, b) => katPemasukan[a] > katPemasukan[b] ? a : b, '-');
+        let topExp = Object.keys(katPengeluaran).reduce((a, b) => katPengeluaran[a] > katPengeluaran[b] ? a : b, '-');
+
+        document.getElementById('totalPemasukan').innerText = "Rp " + totalMasuk.toLocaleString('id-ID');
+        document.getElementById('totalPengeluaran').innerText = "Rp " + totalKeluar.toLocaleString('id-ID');
+        document.getElementById('topIncome').innerText = topInc !== '-' ? `${topInc}` : '-';
+        document.getElementById('topExpense').innerText = topExp !== '-' ? `${topExp}` : '-';
+
+        localStorage.setItem('finn_uang', JSON.stringify(dataUang));
+    }
+    function tambahUang() {
+        let tipe = document.getElementById('tipeUang').value;
+        let k = document.getElementById('ketUang').value;
+        let kat = document.getElementById('kategoriUang').value;
+        let j = parseInt(document.getElementById('jumlahUang').value);
+        if(!k || !j) return;
+        dataUang.push({tipe, k, kat, j});
+        renderUang();
+        document.getElementById('ketUang').value = ''; document.getElementById('jumlahUang').value = '';
+    }
+    function hapusUang(i) { dataUang.splice(i, 1); renderUang(); }
+
+    let dataProject = JSON.parse(localStorage.getItem('finn_project')) || [];
+    function renderProject() {
+        let el = document.getElementById('listProject');
+        el.innerHTML = '';
+        dataProject.forEach((p, i) => {
+            el.innerHTML += `<tr><td>${p.n}</td><td><span class="tag tag-mint">${p.s}</span></td><td><button class="btn-delete" onclick="hapusProject(${i})">✕</button></td></tr>`;
+        });
+        localStorage.setItem('finn_project', JSON.stringify(dataProject));
+    }
+    function tambahProject() {
+        let n = document.getElementById('namaProject').value, s = document.getElementById('statusProject').value;
+        if(!n || !s) return;
+        dataProject.push({n, s});
+        renderProject();
+        document.getElementById('namaProject').value = ''; document.getElementById('statusProject').value = '';
+    }
+    function hapusProject(i) { dataProject.splice(i, 1); renderProject(); }
+
+    function exportData() {
+        let fullData = {
+            pmo_start: localStorage.getItem('pmo_start'),
+            finn_water: localStorage.getItem('finn_water'),
+            finn_materi: localStorage.getItem('finn_materi'),
+            finn_tugas: localStorage.getItem('finn_tugas'),
+            finn_uang: localStorage.getItem('finn_uang'),
+            finn_project: localStorage.getItem('finn_project')
+        };
+        let blob = new Blob([JSON.stringify(fullData, null, 2)], {type : 'application/json'});
+        let a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `FinnCycle_Backup_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+    }
+
+    function importData(e) {
+        let reader = new FileReader();
+        reader.onload = function(event) {
+            try {
+                let data = JSON.parse(event.target.result);
+                for(let key in data) {
+                    if(data[key]) localStorage.setItem(key, data[key]);
+                }
+                alert("✅ Data FinnCycle Berhasil Di-restore!");
+                location.reload();
+            } catch(err) {
+                alert("⚠️ File JSON tidak valid!");
+            }
+        };
+        reader.readAsText(e.target.files[0]);
+    }
+
+    renderJadwalHariIni();
+    checkWorkoutAlarm();
+    updatePMO();
+    renderPriorities();
+    renderWeeklyTargets();
+    renderMustDo();
+    renderFutureTargets();
+    renderDailyPlan();
+    renderDailySchedule();
+    renderHabits();
+    renderActionBoard();
+    renderStreak();
+    renderHistory();
+    renderThirtyDaysDashboard();
+    updateDailyCountdown();
+    setInterval(updateDailyCountdown, 60000);
+    saveHistorySnapshot();
+    scheduleAutoReminder();
+    if (Notification.permission === 'granted') {
+        scheduleDailyReminder();
+    }
+    renderTugas();
+    renderMateri();
+    renderUang();
+    renderProject();
+</script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+
+</body>
+</html>
